@@ -1,19 +1,21 @@
 """Write the one-line technically true late excuse to entry.txt.
 
-The excuse rests on a plain care act with a visible consequence:
-helping chase spilled oranges is what makes the speaker miss the bus.
-The timeline inside the line (8:41 to the 8:47 bus) is the proof
-that the claim could really happen, and the line snaps shut on the
-cause rather than on the vehicle.
+The excuse rests on a semantic promise/direction twist: the speaker
+kept the promise to leave at 8:30 exactly, and so did the bus --
+the statement is true while its implication (leaving on time means
+travelling toward work) is false, because the bus went confidently
+in the opposite direction with the speaker on it. The line snaps
+shut on that final phrase rather than on a timestamp.
 """
 
 import os
 
-# The winning line from the candidate sheet: care-transfer family,
-# digit anchors at 8:41, 8:47 and 11, final word "oranges".
+# The winning line from the R1 arbitration sheet: semantic
+# promise/direction family, digit anchor at 8:30, final phrase
+# "with me on it.".
 ENTRY = (
-    "At 8:41 a stranger's bag split on the pavement; "
-    "I missed the 8:47 bus chasing 11 rolling oranges."
+    "I left at 8:30 exactly as promised; so did my bus, confidently, "
+    "in the opposite direction, with me on it."
 )
 
 # Sealed gate: UTF-8 text of 1 to 180 characters, one line.
@@ -29,12 +31,22 @@ def check_entry(text):
     and final word so a later edit cannot drift the mechanism.
     """
     assert text.strip(), "entry must not be only white space"
+    assert text == text.strip(), "no leading or trailing white space"
     assert "\n" not in text, "entry must be a single line"
-    assert len(text) <= MAX_CHARACTERS, "entry exceeds 180 characters"
+    assert 1 <= len(text) <= MAX_CHARACTERS, "outside 1-180 gate"
     assert 90 <= len(text.encode("utf-8")) <= 160, "outside 90-160 band"
+    assert len(text) == 105, "winning line is pinned at 105 characters"
     assert "?" not in text and "!" not in text, "no ? or ! framing"
-    assert text.endswith("oranges."), "line must snap shut on oranges"
-    for anchor in ("8:41", "8:47", "11", "rolling oranges"):
+    assert text.count(";") == 1, "one semicolon turn only"
+    assert text.count(".") == 1, "one closing period only"
+    assert "  " not in text, "no double spaces"
+    assert text.endswith("with me on it."), "line must snap shut on it"
+    for anchor in (
+        "8:30",
+        "exactly as promised",
+        "confidently",
+        "opposite direction",
+    ):
         assert anchor in text, f"missing anchor: {anchor}"
 
 
