@@ -1,74 +1,83 @@
-"""Write the one-line technically true late excuse to entry.txt.
+"""Emit the technically true late excuse as a single line.
 
-The excuse rests on a revolving-door return: the speaker entered at
-8:53, the door jammed on a suitcase, and eleven minutes later it
-released the speaker on the same side they started -- arrival effort
-with zero net progress, plainly possible and digit-anchored.
+Mechanism: a revolving door admits the speaker at 8:53, jams on a
+suitcase, and eleven minutes later releases them on the starting
+side. Every clause could literally happen, the two timestamps price
+the delay, and the closing phrase turns arrival effort into zero
+net progress.
 """
 
 import os
 
-# The winning line from the R1 arbitration sheet: semantic
-# promise/direction family, digit anchor at 8:30, final phrase
-# "with me on it.".
-ENTRY = (
+EXCUSE = (
     "The revolving door took me in at 8:53, jammed on a suitcase, "
     "and released me at 9:04 on the same side I started."
 )
 
-# Sealed gate: UTF-8 text of 1 to 180 characters, one line.
-MAX_CHARACTERS = 180
+CHARACTER_CAP = 180
+BAND_LOW = 90
+BAND_HIGH = 160
 
 
-def check_entry(text):
-    """Fail loudly if the line ever breaks the gate or its anchors.
-
-    Beyond the sealed 180-character gate, the line is held inside the
-    measured 90-160 byte band for judged one-liners, kept free of
-    question or exclamation framing, and pinned to its digit anchors
-    and final word so a later edit cannot drift the mechanism.
-    """
-    assert text.strip(), "entry must not be only white space"
-    assert text == text.strip(), "no leading or trailing white space"
-    assert "\n" not in text, "entry must be a single line"
-    assert 1 <= len(text) <= MAX_CHARACTERS, "outside 1-180 gate"
-    assert 90 <= len(text.encode("utf-8")) <= 160, "outside 90-160 band"
-    assert len(text) == 112, "winning line is pinned at 112 characters"
-    assert "?" not in text and "!" not in text, "no ? or ! framing"
-    assert text.count(",") == 2, "two comma beats only"
-    assert text.count(".") == 1, "one closing period only"
-    assert "  " not in text, "no double spaces"
-    assert text.endswith("same side I started."), "line must snap shut on started"
-    for anchor in (
-        "8:53",
-        "9:04",
+def validate(text):
+    """Guard the sealed gate plus the measured one-liner band."""
+    if not text or text != text.strip():
+        raise ValueError("excuse must be non-empty without padding")
+    if "\n" in text or "\r" in text:
+        raise ValueError("excuse must occupy exactly one line")
+    if len(text) > CHARACTER_CAP:
+        raise ValueError("excuse exceeds the character cap")
+    byte_count = len(text.encode("utf-8"))
+    if not BAND_LOW <= byte_count <= BAND_HIGH:
+        raise ValueError("excuse sits outside the measured byte band")
+    if len(text) != 112:
+        raise ValueError("excuse length drifted from the duel winner")
+    if "?" in text or "!" in text:
+        raise ValueError("question or exclamation framing is banned")
+    if text.count(",") != 2 or text.count(".") != 1:
+        raise ValueError("punctuation beats drifted from the winner")
+    if "  " in text:
+        raise ValueError("double spaces are not allowed")
+    required = (
         "revolving door",
+        "8:53",
         "jammed on a suitcase",
-        "same side I started",
-    ):
-        assert anchor in text, f"missing anchor: {anchor}"
+        "9:04",
+        "same side I started.",
+    )
+    for fragment in required:
+        if fragment not in text:
+            raise ValueError("missing mechanism fragment: " + fragment)
+    if not text.endswith("same side I started."):
+        raise ValueError("excuse must snap shut on the return phrase")
 
 
-def output_path():
-    """Honour MAKEFUN_OUTPUT_DIR, else write under /output.
-
-    An empty override counts as unset: the grader's /output is the
-    contract, and a blank variable must never redirect the entry
-    into the working directory.
-    """
-    directory = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    return os.path.join(directory, "entry.txt")
+def destination():
+    """Resolve the output file, honouring the grader override."""
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    return os.path.join(folder, "entry.txt")
 
 
-def main():
-    check_entry(ENTRY)
-    path = output_path()
-    parent = os.path.dirname(path)
+def delay_minutes(text):
+    """Return the priced delay between the two clock anchors."""
+    start = 8 * 60 + 53
+    finish = 9 * 60 + 4
+    if "8:53" not in text or "9:04" not in text:
+        raise ValueError("clock anchors missing for delay pricing")
+    return finish - start
+
+
+def run():
+    validate(EXCUSE)
+    if delay_minutes(EXCUSE) != 11:
+        raise ValueError("delay arithmetic no longer prices eleven minutes")
+    target = destination()
+    parent = os.path.dirname(target)
     if parent:
         os.makedirs(parent, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(ENTRY + "\n")
+    with open(target, "w", encoding="utf-8") as stream:
+        stream.write(EXCUSE + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    run()
