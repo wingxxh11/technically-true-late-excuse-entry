@@ -1,11 +1,9 @@
 """Write the one-line technically true late excuse to entry.txt.
 
-The excuse rests on a semantic promise/direction twist: the speaker
-kept the promise to leave at 8:30 exactly, and so did the bus --
-the statement is true while its implication (leaving on time means
-travelling toward work) is false, because the bus went confidently
-in the opposite direction with the speaker on it. The line snaps
-shut on that final phrase rather than on a timestamp.
+The excuse rests on a revolving-door return: the speaker entered at
+8:53, the door jammed on a suitcase, and eleven minutes later it
+released the speaker on the same side they started -- arrival effort
+with zero net progress, plainly possible and digit-anchored.
 """
 
 import os
@@ -14,8 +12,8 @@ import os
 # promise/direction family, digit anchor at 8:30, final phrase
 # "with me on it.".
 ENTRY = (
-    "I left at 8:30 exactly as promised; so did my bus, confidently, "
-    "in the opposite direction, with me on it."
+    "The revolving door took me in at 8:53, jammed on a suitcase, "
+    "and released me at 9:04 on the same side I started."
 )
 
 # Sealed gate: UTF-8 text of 1 to 180 characters, one line.
@@ -35,17 +33,18 @@ def check_entry(text):
     assert "\n" not in text, "entry must be a single line"
     assert 1 <= len(text) <= MAX_CHARACTERS, "outside 1-180 gate"
     assert 90 <= len(text.encode("utf-8")) <= 160, "outside 90-160 band"
-    assert len(text) == 105, "winning line is pinned at 105 characters"
+    assert len(text) == 112, "winning line is pinned at 112 characters"
     assert "?" not in text and "!" not in text, "no ? or ! framing"
-    assert text.count(";") == 1, "one semicolon turn only"
+    assert text.count(",") == 2, "two comma beats only"
     assert text.count(".") == 1, "one closing period only"
     assert "  " not in text, "no double spaces"
-    assert text.endswith("with me on it."), "line must snap shut on it"
+    assert text.endswith("same side I started."), "line must snap shut on started"
     for anchor in (
-        "8:30",
-        "exactly as promised",
-        "confidently",
-        "opposite direction",
+        "8:53",
+        "9:04",
+        "revolving door",
+        "jammed on a suitcase",
+        "same side I started",
     ):
         assert anchor in text, f"missing anchor: {anchor}"
 
